@@ -10,8 +10,8 @@ This separate Part B repository starts from the completed Part A implementation 
 
 | Requirement | Current status |
 | --- | --- |
-| B1: LINQ title search | Pending |
-| B2: LINQ ingredient search | Pending |
+| B1: LINQ title search | Implemented |
+| B2: LINQ ingredient search | Implemented |
 | B3: Highest-protein report | Pending |
 | B4: Saved recipe collection | Pending |
 | B5: Integration and Design.md | Pending |
