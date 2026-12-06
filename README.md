@@ -1,81 +1,38 @@
 # Recipe Management System: Part B
 
-Target framework: .NET 10. Test framework: xUnit.
+Target framework: .NET 10. Test framework: xUnit. Install the .NET 10 SDK to build and test.
 
 Repository: https://github.com/hejiatao6666-hash/recipe-management-part-b-2026
 
-## Part B Status
+This separate Part B repository starts from the completed Part A version, `part-a-final-en`, and retains its history, five required collections and 56 tests. All seven Part B API methods are implemented in `RecipeManager`.
 
-This separate Part B repository starts from the completed Part A implementation at tag `part-a-final-en`. The Part A history and all 56 existing tests are retained. The Part B methods are being implemented and verified in separate checkpoints.
+## Requirements and Evidence
 
-| Requirement | Current status |
+| Requirement | Implementation and test evidence |
 | --- | --- |
-| B1: LINQ title search | Implemented |
-| B2: LINQ ingredient search | Implemented |
-| B3: Highest-protein report | Implemented |
-| B4: Saved recipe collection | Implemented using HashSet<int> |
-| B5: Integration and Design.md | Pending |
+| B1: Title search | LINQ partial title matching with `OrdinalIgnoreCase`; case variations, partial text, no match and empty catalogue tests. |
+| B2: Ingredient search | LINQ over original ingredient strings using `Any`; multiple matching ingredients return each recipe once. |
+| B3: Protein report | LINQ filtering, descending ordering and count limit; missing nutrition/protein, zero protein, tied values and non-positive counts tested. |
+| B4: Saved recipes | Private `HashSet<int>` supports add, remove, membership and ID retrieval; missing IDs and duplicates are rejected. Rationale and costs are in `Design.md`. |
+| B5: Integration | An `IRecipeManager` workflow combines both searches, the report, saved add/remove and Part A shopping, plan/history and instructions. All Part A tests remain passing. |
 
-## Implementation Progress
-
-### 5 November 2026: Recipe Catalogue
-
-- Store recipes in a `Dictionary<int, Recipe>`.
-- Validate null collection arguments, non-positive IDs, blank titles and duplicate IDs during construction.
-- Add, find and remove recipes, with safe handling of invalid input and missing IDs.
-- Create private fields for the five required collections and expose their counts.
-- Pass 18 catalogue tests.
-
-### 6 November 2026: Shopping List
-
-- Append ingredients to a `List<string>` in their original order, preserving the original strings and duplicates.
-- Return 0 for a missing recipe; recipes without ingredients leave the shopping list unchanged.
-- Return a read-only view to protect the internal list from modification by callers.
-- Clear the shopping list and update its count without changing the recipe's ingredients.
-- Add 9 shopping list tests, bringing the passing total to 27.
-- Fix a build error caused by extra blank lines before the solution file header.
-
-### 7 November 2026: Cooking Plan and Removal History
-
-- Store the cooking plan in a `LinkedList<int>` in insertion order, rejecting missing and duplicate recipe IDs.
-- Remove a planned recipe by ID and push the ID onto a `Stack<int>` only when removal succeeds.
-- Peek at the most recently removed ID without changing the history; restore by popping the ID and appending it to the end of the plan.
-- Handle an empty stack safely. A deleted or already-planned recipe cannot be restored, but its history entry is still consumed.
-- Return a read-only copy of the plan and prevent catalogue deletion of recipes currently in the plan.
-- Add 15 linked-list, stack and interaction tests. Together with the supplied history example, 43 tests pass.
-
-### 8 November 2026: Instruction Queue and Final Verification
-
-- Load instructions into a `Queue<string>` in their original order. Peek leaves the queue unchanged; completion removes exactly one instruction from the front.
-- Return `null` for empty queue operations. A valid new session replaces the previous instructions; an unsuccessful start leaves the current session unchanged.
-- Add 12 queue and workflow tests. All 56 tests pass, including the supplied queue example.
-- Test interactions across the catalogue, shopping list, cooking plan, removal history and instruction queue.
-- Build all three projects with zero warnings and errors. Verify the console workflow using the supplied dataset of 670 recipes.
-
-All Part A requirements are implemented. Part B methods retain the supplied placeholders, and `Design.md` remains the template for Part B.
-
-## Development Checkpoints
-
-| Date | Work completed |
-| --- | --- |
-| 2026-11-05 | Starter projects, Git setup, recipe catalogue and catalogue tests |
-| 2026-11-06 | Shopping list and list tests |
-| 2026-11-07 | Cooking plan, removal history, linked-list and stack tests |
-| 2026-11-08 | Instruction queue, workflow tests, full verification and submission packaging |
-
-Earlier commit messages are retained in their original language. The summaries above describe each checkpoint in English.
+Null, empty and whitespace-only search queries return all recipes. Other search text is used as provided. Search results do not promise an order. Protein results are ordered by descending protein; ties require no additional order. Saved ID order is unspecified. Behaviour after catalogue deletion of a saved ID is outside the specification's scope.
 
 ## Project Structure
 
-- `RecipeManagement.Application`: the supplied console application; references Core.
-- `RecipeManagement.Core`: the supplied models, loader and interface, together with the Part A implementation of `RecipeManager`.
-- `RecipeManagement.Tests`: xUnit tests; references Core.
-- `data/recipes.json`: the supplied recipe dataset.
-- `Design.md`: the Part B design template.
+- `RecipeManagement.Application`: the supplied console menu; references Core.
+- `RecipeManagement.Core`: supplied models, JSON loader and interface, with the Part A and Part B `RecipeManager` implementation.
+- `RecipeManagement.Tests/RecipeManagerTests.cs`: the 56 retained Part A tests.
+- `RecipeManagement.Tests/RecipeManagerPartBTests.cs`: 39 Part B tests using small, self-contained recipe fixtures.
+- `data/recipes.json`: the supplied dataset of 670 recipes.
+- `Design.md`: the required collection choice, integration and basic complexity explanations.
+- `Repository_Link/GitHub_Repository.txt`: repository, commit history and final version links.
+
+Application and Tests reference Core. Core references neither Application nor Tests. The supplied API, models, loader and menu are unchanged.
 
 ## Build, Test and Run
 
-Run these commands from the repository root:
+From the repository root:
 
 ```powershell
 dotnet build
@@ -83,28 +40,41 @@ dotnet test
 dotnet run --project RecipeManagement.Application -- data/recipes.json
 ```
 
-If the default Windows `dotnet` command cannot find an SDK installed in the user directory, use:
+All 95 test cases pass: 56 retained Part A cases and 39 Part B cases. No tests are skipped. The build completes with zero warnings and errors.
 
-```powershell
-& "$env:USERPROFILE\.dotnet\dotnet.exe" build
-```
+The supplied interactive console was also checked with all 670 recipes: both searches, the top-three protein report, saved add/list/remove and membership checks completed successfully. The report was compared with an independent ordering of the JSON protein values.
 
-If a restricted local terminal reports access denied when the test host monitors its parent process, use the following temporary environment workaround. All tests still run:
+If Windows selects a runtime without an SDK while the SDK is installed in the user directory, use `& "$env:USERPROFILE\.dotnet\dotnet.exe"` in place of `dotnet`. In a restricted local terminal, test-host parent-process monitoring may fail with access denied. The temporary command below handles that local environment issue and still runs every test:
 
 ```powershell
 dotnet test -p:_MSTestEnableParentProcessQuery=false
 ```
 
-Generated `bin`, `obj`, test results and temporary IDE files are excluded from Git.
+## Console Demonstration
 
-## Submission Version and Git History
+Run the supplied menu in an interactive terminal. It loads the supplied dataset. A short Part B demonstration is:
 
-The Part A baseline is identified by `part-a-final-en`. Part B development continues from that version without rewriting the inherited history. After cloning the repository, run:
+1. Select `15` and enter `chicken` to search titles.
+2. Select `16` and enter `rice` to search original ingredients.
+3. Select `17` and request `3` recipes to display the protein report.
+4. Select `18` and enter a recipe ID shown by a search or the report.
+5. Select `21` with the same ID to check membership, then `20` to list saved recipes.
+6. Select `19` with that ID to remove it and `21` to check that it is no longer saved.
+7. Select `0` to exit. Press Enter at each pause between menu operations.
+
+## Submission and Development History
+
+The final Part B version is identified by tag `part-b-final-en`. The submission ZIP includes the hidden `.git` directory, source, project files, tests, data, README, Design and repository links. It excludes `bin`, `obj`, test output and IDE temporary files.
 
 ```powershell
-git log --oneline --date=iso-strict --format="%h %ad %s"
-git show part-a-final-en --stat
+git log --date=iso-strict --format="%h %ad %s"
+git log part-a-final-en..part-b-final-en --oneline
+git show part-b-final-en --stat
 ```
 
-Part B development takes place on 6 December 2026. Earlier commits belong to Part A and are not evidence of Part B development during November.
+Part B was implemented and pushed in checkpoints on 6 December 2026: baseline verification, searches, protein report, saved recipes and integration, then final documentation and verification. The inherited November commits belong to Part A. No earlier Part B activity is claimed. Final acceptance of the development evidence is determined by the teaching team.
+
+## AI Acknowledgement
+
+OpenAI Codex assisted with interpreting requirements, implementing Part B methods, writing tests, checking results and preparing documentation. This submission includes AI-assisted material. The student reported instructor permission for this assistance; the written specification states a restriction, so the student should retain that permission for the teaching team. This statement does not claim that the submitted implementation or documentation was independently written without AI.
 

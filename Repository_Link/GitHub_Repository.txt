@@ -1,0 +1,16 @@
+Recipe Management System - Part B
+
+GitHub repository:
+https://github.com/hejiatao6666-hash/recipe-management-part-b-2026
+
+Commit history:
+https://github.com/hejiatao6666-hash/recipe-management-part-b-2026/commits/main/
+
+Final submission version:
+https://github.com/hejiatao6666-hash/recipe-management-part-b-2026/tree/part-b-final-en
+
+Part A baseline tag: part-a-final-en
+Part B submission tag: part-b-final-en
+
+The repository retains the original Part A history. Part B work was developed
+and pushed in checkpoints on 6 December 2026; earlier commits are from Part A.
