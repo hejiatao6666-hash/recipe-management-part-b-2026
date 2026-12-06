@@ -11,6 +11,7 @@ public sealed class RecipeManager : IRecipeManager
     private readonly LinkedList<int> _cookingPlan = new();
     private readonly Stack<int> _removedRecipes = new();
     private readonly Queue<string> _instructions = new();
+    private readonly HashSet<int> _savedRecipes = new();
 
     public RecipeManager(IEnumerable<Recipe> recipes)
     {
@@ -147,14 +148,14 @@ public sealed class RecipeManager : IRecipeManager
     }
 
     public bool AddSavedRecipe(int recipeId) =>
-        throw new NotImplementedException("Part B: implement AddSavedRecipe.");
+        _recipes.ContainsKey(recipeId) && _savedRecipes.Add(recipeId);
 
     public bool RemoveSavedRecipe(int recipeId) =>
-        throw new NotImplementedException("Part B: implement RemoveSavedRecipe.");
+        _savedRecipes.Remove(recipeId);
 
     public bool IsRecipeSaved(int recipeId) =>
-        throw new NotImplementedException("Part B: implement IsRecipeSaved.");
+        _savedRecipes.Contains(recipeId);
 
     public IReadOnlyList<int> GetSavedRecipes() =>
-        throw new NotImplementedException("Part B: implement GetSavedRecipes.");
+        _savedRecipes.ToList().AsReadOnly();
 }

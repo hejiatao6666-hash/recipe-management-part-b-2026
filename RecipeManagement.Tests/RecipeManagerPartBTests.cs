@@ -221,6 +221,129 @@ public sealed class RecipeManagerPartBTests
         Assert.Equal(20, Assert.Single(manager.GetHighestProteinRecipes(1)).Id);
     }
 
+    [Fact]
+    public void GetSavedRecipes_IsInitiallyEmpty()
+    {
+        IRecipeManager manager = CreateManager();
+
+        Assert.Empty(manager.GetSavedRecipes());
+        Assert.False(manager.IsRecipeSaved(10));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(999)]
+    public void AddSavedRecipe_RejectsMissingIds(int recipeId)
+    {
+        IRecipeManager manager = CreateManager();
+
+        Assert.False(manager.AddSavedRecipe(recipeId));
+        Assert.False(manager.IsRecipeSaved(recipeId));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void AddSavedRecipe_StoresExistingIdAndPreventsDuplicates()
+    {
+        IRecipeManager manager = CreateManager();
+
+        Assert.True(manager.AddSavedRecipe(10));
+        Assert.True(manager.IsRecipeSaved(10));
+        Assert.False(manager.AddSavedRecipe(10));
+        Assert.Equal(10, Assert.Single(manager.GetSavedRecipes()));
+        Assert.Equal(5, manager.RecipeCount);
+    }
+
+    [Fact]
+    public void GetSavedRecipes_ReturnsAllDistinctSavedIds()
+    {
+        IRecipeManager manager = CreateManager();
+
+        Assert.True(manager.AddSavedRecipe(30));
+        Assert.True(manager.AddSavedRecipe(10));
+        Assert.True(manager.AddSavedRecipe(20));
+        Assert.False(manager.AddSavedRecipe(10));
+
+        Assert.Equal(new[] { 10, 20, 30 }, manager.GetSavedRecipes().OrderBy(id => id));
+        Assert.False(manager.IsRecipeSaved(40));
+    }
+
+    [Fact]
+    public void RemoveSavedRecipe_RemovesMembershipAndAllowsSavingAgain()
+    {
+        IRecipeManager manager = CreateManager();
+        manager.AddSavedRecipe(10);
+
+        Assert.True(manager.RemoveSavedRecipe(10));
+        Assert.False(manager.IsRecipeSaved(10));
+        Assert.Empty(manager.GetSavedRecipes());
+        Assert.False(manager.RemoveSavedRecipe(10));
+        Assert.NotNull(manager.FindRecipe(10));
+        Assert.True(manager.AddSavedRecipe(10));
+        Assert.Equal(10, Assert.Single(manager.GetSavedRecipes()));
+    }
+
+    [Fact]
+    public void RemoveSavedRecipe_UnsavedOrMissingIdLeavesOtherSavedRecipesUnchanged()
+    {
+        IRecipeManager manager = CreateManager();
+        manager.AddSavedRecipe(10);
+
+        Assert.False(manager.RemoveSavedRecipe(20));
+        Assert.False(manager.RemoveSavedRecipe(999));
+        Assert.True(manager.IsRecipeSaved(10));
+        Assert.Equal(10, Assert.Single(manager.GetSavedRecipes()));
+    }
+
+    [Fact]
+    public void SavedRecipes_AreIndependentBetweenManagers()
+    {
+        IRecipeManager firstManager = CreateManager();
+        IRecipeManager secondManager = CreateManager();
+
+        Assert.True(firstManager.AddSavedRecipe(10));
+
+        Assert.True(firstManager.IsRecipeSaved(10));
+        Assert.False(secondManager.IsRecipeSaved(10));
+        Assert.Empty(secondManager.GetSavedRecipes());
+    }
+
+    [Fact]
+    public void PartBWorkflow_CombinesSearchReportSavedRecipesAndPartAOperations()
+    {
+        IRecipeManager manager = CreateManager();
+        Recipe recipe = Assert.Single(manager.SearchByIngredient("CHICKEN"));
+
+        Assert.Equal(20, recipe.Id);
+        Assert.Same(manager.FindRecipe(20), recipe);
+        Assert.Same(recipe, Assert.Single(manager.GetHighestProteinRecipes(1)));
+        Assert.Same(recipe, Assert.Single(manager.SearchByTitle("rice bowl")));
+        Assert.True(manager.AddSavedRecipe(recipe.Id));
+        Assert.True(manager.IsRecipeSaved(20));
+        Assert.Equal(20, Assert.Single(manager.GetSavedRecipes()));
+
+        Assert.Equal(2, manager.AddIngredientsToShoppingList(20));
+        Assert.Equal(new[] { "200 g chicken", "1 cup rice" }, manager.GetShoppingList());
+        Assert.True(manager.AddRecipeToCookingPlan(20));
+        Assert.True(manager.RemoveRecipeFromCookingPlan(20));
+        Assert.Equal(20, manager.PeekLastRemovedRecipe());
+        Assert.True(manager.RestoreLastRemovedRecipe());
+        Assert.True(manager.StartCooking(20));
+        Assert.Equal("Cook rice", manager.PeekNextInstruction());
+        Assert.Equal("Cook rice", manager.CompleteNextInstruction());
+        Assert.Equal("Add chicken", manager.CompleteNextInstruction());
+        Assert.Null(manager.CompleteNextInstruction());
+
+        Assert.True(manager.RemoveSavedRecipe(20));
+        Assert.False(manager.IsRecipeSaved(20));
+        Assert.Empty(manager.GetSavedRecipes());
+        Assert.Equal(new[] { 20 }, manager.GetCookingPlan());
+        Assert.Equal(0, manager.RemovedRecipeCount);
+        Assert.Equal(0, manager.PendingInstructionCount);
+        Assert.Equal(5, manager.RecipeCount);
+    }
+
     private static IRecipeManager CreateManager()
     {
         return new RecipeManager(new[]

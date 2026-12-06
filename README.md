@@ -13,7 +13,7 @@ This separate Part B repository starts from the completed Part A implementation 
 | B1: LINQ title search | Implemented |
 | B2: LINQ ingredient search | Implemented |
 | B3: Highest-protein report | Implemented |
-| B4: Saved recipe collection | Pending |
+| B4: Saved recipe collection | Implemented using HashSet<int> |
 | B5: Integration and Design.md | Pending |
 
 ## Implementation Progress
