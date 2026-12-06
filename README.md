@@ -1,8 +1,20 @@
-# Recipe Management System: Part A
+# Recipe Management System: Part B
 
 Target framework: .NET 10. Test framework: xUnit.
 
-Repository: https://github.com/hejiatao6666-hash/recipe-management-part-a-2026
+Repository: https://github.com/hejiatao6666-hash/recipe-management-part-b-2026
+
+## Part B Status
+
+This separate Part B repository starts from the completed Part A implementation at tag `part-a-final-en`. The Part A history and all 56 existing tests are retained. The Part B methods are being implemented and verified in separate checkpoints.
+
+| Requirement | Current status |
+| --- | --- |
+| B1: LINQ title search | Pending |
+| B2: LINQ ingredient search | Pending |
+| B3: Highest-protein report | Pending |
+| B4: Saved recipe collection | Pending |
+| B5: Integration and Design.md | Pending |
 
 ## Implementation Progress
 
@@ -87,12 +99,12 @@ Generated `bin`, `obj`, test results and temporary IDE files are excluded from G
 
 ## Submission Version and Git History
 
-The English submission version is identified by the `part-a-final-en` tag. The repository retains the development commits from 5 to 8 November 2026. After extracting the submission ZIP, run these commands from the project root:
+The Part A baseline is identified by `part-a-final-en`. Part B development continues from that version without rewriting the inherited history. After cloning the repository, run:
 
 ```powershell
 git log --oneline --date=iso-strict --format="%h %ad %s"
 git show part-a-final-en --stat
 ```
 
-The ZIP includes the hidden `.git` directory, source files, project files, tests and data. It excludes `bin` and `obj`. Commit history is also available through the Commits link on the GitHub repository page.
+Part B development takes place on 6 December 2026. Earlier commits belong to Part A and are not evidence of Part B development during November.
 
