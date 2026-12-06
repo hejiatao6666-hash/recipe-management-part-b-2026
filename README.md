@@ -64,17 +64,17 @@ Run the supplied menu in an interactive terminal. It loads the supplied dataset.
 
 ## Submission and Development History
 
-The final Part B version is identified by tag `part-b-final-en`. The submission ZIP includes the hidden `.git` directory, source, project files, tests, data, README, Design and repository links. It excludes `bin`, `obj`, test output and IDE temporary files.
+The final Part B version is identified by tag `part-b-final-en-v2`. The submission ZIP includes the hidden `.git` directory, source, project files, tests, data, README, Design and repository links. It excludes `bin`, `obj`, test output and IDE temporary files.
 
 ```powershell
 git log --date=iso-strict --format="%h %ad %s"
-git log part-a-final-en..part-b-final-en --oneline
-git show part-b-final-en --stat
+git log part-a-final-en..part-b-final-en-v2 --oneline
+git show part-b-final-en-v2 --stat
 ```
 
 Part B was implemented and pushed in checkpoints on 6 December 2026: baseline verification, searches, protein report, saved recipes and integration, then final documentation and verification. The inherited November commits belong to Part A. No earlier Part B activity is claimed. Final acceptance of the development evidence is determined by the teaching team.
 
 ## AI Acknowledgement
 
-OpenAI Codex assisted with interpreting requirements, implementing Part B methods, writing tests, checking results and preparing documentation. This submission includes AI-assisted material. The student reported instructor permission for this assistance; the written specification states a restriction, so the student should retain that permission for the teaching team. This statement does not claim that the submitted implementation or documentation was independently written without AI.
+AI acknowledgement: I used OpenAI Codex to edit and improve the English text in README.md and Design.md, as permitted by my instructor. Codex also assisted with interpreting requirements, implementing the Part B methods, writing tests and checking results.
 
